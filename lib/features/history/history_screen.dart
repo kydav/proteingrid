@@ -1,11 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:proteingrid/core/home_style.dart';
-
 import 'package:proteingrid/data/protein_log.dart';
 import 'package:proteingrid/data/providers.dart';
 import 'package:proteingrid/data/stats_providers.dart';

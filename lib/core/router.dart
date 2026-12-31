@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:proteingrid/features/settings/settings_screen.dart';
 import 'package:proteingrid/features/shell/main_shell.dart';
 

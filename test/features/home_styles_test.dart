@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:proteingrid/data/protein_log.dart';
 import 'package:proteingrid/features/home/styles/arcade_cabinet_home.dart';
 import 'package:proteingrid/features/home/styles/block_meter_home.dart';
