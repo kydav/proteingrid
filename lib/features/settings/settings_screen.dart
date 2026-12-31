@@ -12,7 +12,7 @@ import 'package:proteingrid/data/presets.dart';
 import 'package:proteingrid/data/providers.dart';
 import 'package:proteingrid/features/pro/pro_paywall_sheet.dart';
 import 'package:proteingrid/features/settings/presets_editor.dart';
-import 'package:share_plus/share_plus.dart' show Share;
+import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -152,7 +152,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     }
 
-    await Share.share(buf.toString(), subject: 'ProteinGrid export');
+    await SharePlus.instance.share(
+      ShareParams(text: buf.toString(), subject: 'ProteinGrid export'),
+    );
   }
 
   Future<void> _confirmClearToday() async {

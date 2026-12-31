@@ -30,7 +30,7 @@ class NotificationsService {
     );
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     await _plugin.initialize(
-      const InitializationSettings(android: android, iOS: ios),
+      settings: const InitializationSettings(android: android, iOS: ios),
     );
     _initialized = true;
   }
@@ -52,7 +52,7 @@ class NotificationsService {
   /// Schedules one repeating daily reminder at [time], starting today, or
   /// tomorrow when today's time has passed or the goal is already hit.
   static Future<void> _schedule(int id, TimeOfDay time) async {
-    await _plugin.cancel(id);
+    await _plugin.cancel(id: id);
     final now = tz.TZDateTime.now(tz.local);
     var scheduled = tz.TZDateTime(
       tz.local,
@@ -66,17 +66,15 @@ class NotificationsService {
       scheduled = scheduled.add(const Duration(days: 1));
     }
     await _plugin.zonedSchedule(
-      id,
-      "Don't forget your protein 💪",
-      "Tap to log what you've had today.",
-      scheduled,
-      const NotificationDetails(
+      id: id,
+      title: "Don't forget your protein 💪",
+      body: "Tap to log what you've had today.",
+      scheduledDate: scheduled,
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails('daily_reminder', 'Daily reminder'),
         iOS: DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
@@ -106,7 +104,7 @@ class NotificationsService {
   }
 
   static Future<void> cancelDailyReminder() async {
-    await _plugin.cancel(_reminderId);
+    await _plugin.cancel(id: _reminderId);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_reminderEnabledKey, false);
   }
@@ -125,7 +123,7 @@ class NotificationsService {
   static Future<void> setExtraReminders(List<TimeOfDay> times) async {
     final kept = times.take(kMaxExtraReminders).toList();
     for (final id in _extraReminderIds) {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     }
     for (var i = 0; i < kept.length; i++) {
       await _schedule(_extraReminderIds[i], kept[i]);
@@ -153,10 +151,10 @@ class NotificationsService {
 
     await prefs.setString(_goalHitSentTodayKey, todayStr);
     await _plugin.show(
-      _goalHitId,
-      'Goal hit! 🎉',
-      "You've hit your daily protein goal. Great work!",
-      const NotificationDetails(
+      id: _goalHitId,
+      title: 'Goal hit! 🎉',
+      body: "You've hit your daily protein goal. Great work!",
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'goal_hit',
           'Goal achieved',
