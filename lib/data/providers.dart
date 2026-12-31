@@ -26,6 +26,9 @@ class TodayLogsNotifier extends StateNotifier<List<ProteinLog>> {
     state = _repo.logsForDay(DateTime.now());
   }
 
+  /// Reloads today's logs: after midnight, "today" is a new, empty day.
+  void refresh() => _load();
+
   Future<void> add({
     required double grams,
     String? label,
