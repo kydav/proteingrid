@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
@@ -23,6 +24,14 @@ class NotificationsService {
   static Future<void> init() async {
     if (_initialized) return;
     tz.initializeTimeZones();
+    // The timezone package defaults to UTC; repeating reminders need the
+    // phone's own zone.
+    try {
+      final zone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(zone.identifier));
+    } catch (e) {
+      debugPrint('Could not set the local time zone: $e');
+    }
     const ios = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -35,36 +44,58 @@ class NotificationsService {
     _initialized = true;
   }
 
+  /// Asks to show notifications (on Android 13+ and iPhone); returns whether
+  /// they're allowed.
   static Future<bool> requestPermission() async {
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android != null) {
+      return await android.requestNotificationsPermission() ?? false;
+    }
     final ios = _plugin
         .resolvePlatformSpecificImplementation<
           IOSFlutterLocalNotificationsPlugin
         >();
-    final granted =
-        await ios?.requestPermissions(alert: true, badge: true, sound: true) ??
+    return await ios?.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        ) ??
         false;
-    return granted;
   }
 
   /// Whether today's goal is already hit; reminders skip today if so.
   static bool _goalHitToday = false;
 
-  /// Schedules one repeating daily reminder at [time], starting today, or
-  /// tomorrow when today's time has passed or the goal is already hit.
-  static Future<void> _schedule(int id, TimeOfDay time) async {
-    await _plugin.cancel(id: id);
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
-      tz.local,
+  /// The next time the phone's clock shows [time]: today, or tomorrow when
+  /// that has passed or [skipToday] is set.
+  @visibleForTesting
+  static DateTime nextReminder(
+    DateTime now,
+    TimeOfDay time, {
+    bool skipToday = false,
+  }) {
+    final today = DateTime(
       now.year,
       now.month,
       now.day,
       time.hour,
       time.minute,
     );
-    if (scheduled.isBefore(now) || _goalHitToday) {
-      scheduled = scheduled.add(const Duration(days: 1));
-    }
+    if (!skipToday && !today.isBefore(now)) return today;
+    return DateTime(now.year, now.month, now.day + 1, time.hour, time.minute);
+  }
+
+  /// Schedules one repeating daily reminder at [time], starting today, or
+  /// tomorrow when today's time has passed or the goal is already hit.
+  static Future<void> _schedule(int id, TimeOfDay time) async {
+    await _plugin.cancel(id: id);
+    final scheduled = tz.TZDateTime.from(
+      nextReminder(DateTime.now(), time, skipToday: _goalHitToday),
+      tz.local,
+    );
     await _plugin.zonedSchedule(
       id: id,
       title: "Don't forget your protein 💪",

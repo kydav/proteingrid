@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:proteingrid/core/notifications_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ---------------------------------------------------------------------------
@@ -20,6 +21,35 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  group('nextReminder', () {
+    const eightPm = TimeOfDay(hour: 20, minute: 0);
+
+    test('is today at that time on the phone clock', () {
+      expect(
+        NotificationsService.nextReminder(DateTime(2026, 3, 7, 9), eightPm),
+        DateTime(2026, 3, 7, 20),
+      );
+    });
+
+    test('is tomorrow once the time has passed', () {
+      expect(
+        NotificationsService.nextReminder(DateTime(2026, 12, 31, 21), eightPm),
+        DateTime(2027, 1, 1, 20),
+      );
+    });
+
+    test('skips today when asked, keeping 8 PM across a clock change', () {
+      expect(
+        NotificationsService.nextReminder(
+          DateTime(2026, 3, 7, 9),
+          eightPm,
+          skipToday: true,
+        ),
+        DateTime(2026, 3, 8, 20),
+      );
+    });
   });
 
   // ---------- Reminder settings defaults ------------------------------------

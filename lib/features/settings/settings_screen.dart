@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -105,7 +103,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!await requirePro(context, ref, reason: ProReason.reminders)) return;
     if (!mounted) return;
     final granted = await NotificationsService.requestPermission();
-    if (!granted && mounted && Platform.isIOS) {
+    if (!granted && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Enable notifications in Settings to use reminders.'),
