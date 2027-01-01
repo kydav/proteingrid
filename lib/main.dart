@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:in_app_review/in_app_review.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:proteingrid/core/home_style.dart';
 import 'package:proteingrid/core/notifications_service.dart';
 import 'package:proteingrid/core/purchases_service.dart';
@@ -32,9 +32,27 @@ class ProteinGridApp extends ConsumerStatefulWidget {
 }
 
 class _ProteinGridAppState extends ConsumerState<ProteinGridApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// The app can stay in memory for days, so coming back to it counts as
+  /// opening it: today's log may be a new day's, and reminders are topped up.
+  void _onResume() {
+    ref.read(todayLogsProvider.notifier).refresh();
+    NotificationsService.refreshForToday(
+      goalHit: ref.read(goalHitTodayProvider),
+    ).ignore();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
     _initQuickActions();
     // Reminders skip a day once its goal is hit (and come back tomorrow).
     ref.listenManual<bool>(goalHitTodayProvider, (prev, hit) {

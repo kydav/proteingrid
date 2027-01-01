@@ -1,9 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:proteingrid/core/home_style.dart';
 import 'package:proteingrid/core/notifications_service.dart';
 import 'package:proteingrid/core/purchases_service.dart';
@@ -12,7 +10,7 @@ import 'package:proteingrid/data/presets.dart';
 import 'package:proteingrid/data/providers.dart';
 import 'package:proteingrid/features/pro/pro_paywall_sheet.dart';
 import 'package:proteingrid/features/settings/presets_editor.dart';
-import 'package:share_plus/share_plus.dart' show Share;
+import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -105,7 +103,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!await requirePro(context, ref, reason: ProReason.reminders)) return;
     if (!mounted) return;
     final granted = await NotificationsService.requestPermission();
-    if (!granted && mounted && Platform.isIOS) {
+    if (!granted && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Enable notifications in Settings to use reminders.'),
@@ -152,7 +150,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     }
 
-    await Share.share(buf.toString(), subject: 'ProteinGrid export');
+    await SharePlus.instance.share(
+      ShareParams(text: buf.toString(), subject: 'ProteinGrid export'),
+    );
   }
 
   Future<void> _confirmClearToday() async {
